@@ -9,6 +9,7 @@ This page contains code snippets and the created outcome, mainly based on the te
     * [For-each loop](#foreach1)
 * [Extended examples](#extended)
     * [Inner classes](#inner1)
+    * [Variable argument method (varargs)](#varargs1)
 * [Rare use cases](#rare)
 
 <a name="prereq"><a>
@@ -259,6 +260,7 @@ public class TestForEach {
 <a name="extended"><a>
 ## Extended examples
 
+<a name="inner1"></a>
 ### Inner classes
 
 ```java
@@ -332,6 +334,57 @@ public class OtherClass {
     }
 
     public DaTestClass getOuter() {
+    }
+}
+```
+
+[to top](#top)
+
+<a name="varargs1"></a>
+### Variable argument method (varargs)
+
+To create a method `foo` with variable arguments:
+
+```java
+   final JCodeModel cm = new JCodeModel ();
+    final JDefinedClass cls = cm._package ("org.example")._class ("TestVarArgs");
+    final JMethod m = cls.method (JMod.PUBLIC, cm.VOID, "foo");
+    m.param (String.class, "param1");
+    m.param (Integer.class, "param2");
+    // That is the VarArg param
+    final JVar jParam3 = m.varParam (String.class, "param3");
+
+    final JForLoop forloop = m.body ()._for ();
+    final JVar jcount = forloop.init (cm.INT, "count", JExpr.lit (0));
+    forloop.test (jcount.lt (jParam3.ref ("length")));
+    forloop.update (jcount.incr ());
+
+    forloop.body ().add (cm.ref (System.class).staticRef ("out").invoke ("println").arg (jParam3.component (jcount)));
+
+    final JMethod main = cls.method (JMod.PUBLIC | JMod.STATIC, cm.VOID, "main");
+    main.param (String [].class, "args");
+    main.body ().add (cls._new ().invoke (m)
+                 .arg ("Param1")
+                 .arg (cm.ref (Integer.class).staticInvoke ("valueOf").arg (5))
+                 .arg ("Param 3a")
+                 .arg ("Param 3b"));
+```
+
+Create Java code:
+
+```java
+package org.example;
+
+public class TestVarArgs {
+
+    public void foo(String param1, Integer param2, String... param3) {
+        for (int count = 0; (count<param3 .length); count ++) {
+            System.out.println(param3 [count]);
+        }
+    }
+
+    public static void main(String[] args) {
+        new TestVarArgs().foo("Param1", Integer.valueOf(5), "Param 3a", "Param 3b");
     }
 }
 ```
