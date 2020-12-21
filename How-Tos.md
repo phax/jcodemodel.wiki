@@ -1,10 +1,14 @@
+<a name="top"></a>
 This page contains code snippets and the created outcome, mainly based on the test cases available.
 
 * [Prerequisites](#prereq)
 * [Need to knows](#basic)
     * [My first class](#class1)
     * [My second class - the one with Javadocs](#class2)
+    * [Creating a `switch` statement](#switch1)
+    * [For-each loop](#foreach1)
 * [Extended examples](#extended)
+    * [Inner classes](#inner1)
 * [Rare use cases](#rare)
 
 <a name="prereq"><a>
@@ -16,6 +20,8 @@ This page contains code snippets and the created outcome, mainly based on the te
 
 <a name="basic"><a>
 ## Need to knows
+
+* You can create invalid Java code - there is no syntax or consistency checker build-in
 
 <a name="class1"><a>
 ### My first class
@@ -53,6 +59,8 @@ public class MyFirstClass {
     }
 }
 ```
+
+[to top](#top)
 
 <a name="class2"></a>
 ### My second class - the one with Javadocs
@@ -146,10 +154,167 @@ public class MySecondClass {
 }
 ```
 
+[to top](#top)
+
+<a name="switch1"></a>
+### Creating a `switch` statement
+
+```java
+    final JCodeModel cm = JCodeModel.createUnified ();
+    final JDefinedClass jClass = cm._package ("org.example")._class ("SwitchTest");
+
+    final JDefinedClass jEnumClass = jClass._enum ("MyEnum");
+    final JEnumConstant ca = jEnumClass.enumConstant ("A");
+    final JEnumConstant cb = jEnumClass.enumConstant ("B");
+    jEnumClass.enumConstant ("C");
+
+    final JMethod m = jClass.method (JMod.PUBLIC, cm.VOID, "dummy");
+    final JVar p = m.param (JMod.FINAL, jEnumClass, "enumParam");
+    final JSwitch s = m.body ()._switch (p);
+    s._case (ca).body ()._break ();
+    s._case (cb).body ()._break ();
+    s._default ().body ()._break ();
+```
+
+Create Java code:
+
+```java
+package org.example;
+
+public class SwitchTest {
+
+    public void dummy(final SwitchTest.MyEnum enumParam) {
+        switch (enumParam) {
+            case A:
+            {
+                break;
+            }
+            case B:
+            {
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+    }
+
+    public enum MyEnum {
+        A,
+        B,
+        C;
+    }
+}
+```
+
+[to top](#top)
+
+<a name="foreach1"></a>
+### For-each loop
+
+Creating a simple for-each loop in a static method.
+
+```java
+    final JCodeModel cm = JCodeModel.createUnified ();
+    final JDefinedClass cls = cm._package ("org.example")._class ("TestForEach");
+
+    final JMethod m = cls.method (JMod.PUBLIC | JMod.STATIC, cm.VOID, "foo");
+
+    final AbstractJClass jClassList = cm.ref (List.class).narrow (Integer.class);
+    final JVar jVarList = m.body ().decl (JMod.FINAL, jClassList, "alist", cm.ref (ArrayList.class).narrowEmpty ()._new ());
+    m.body ().add (jVarList.invoke ("add").arg (1));
+    m.body ().add (jVarList.invoke ("add").arg (2));
+
+    // The main for-each
+    final JForEach foreach = m.body ().forEach (JMod.FINAL, cm.ref (Integer.class), "count", jVarList);
+
+    // printing out the variable
+    foreach.body ().add (cm.ref (System.class).staticRef ("out").invoke ("println").arg (foreach.var ()));
+```
+
+Create Java code:
+
+```java
+package org.example;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class TestForEach {
+
+    public static void foo() {
+        final List<Integer> alist = new ArrayList<>();
+        alist.add(1);
+        alist.add(2);
+        for (final Integer count: alist) {
+            System.out.println(count);
+        }
+    }
+}
+```
+
+[to top](#top)
+
 <a name="extended"><a>
 ## Extended examples
 
-TODO
+### Inner classes
+
+```java
+    final JCodeModel cm = JCodeModel.createUnified ();
+    final JDefinedClass aClass = cm._class ("org.test.DaTestClass");
+    final JDefinedClass daInner1 = aClass._class ("Inner");
+    final JDefinedClass daInnerInner = daInner1._class ("InnerInner");
+    final JDefinedClass daInner2 = aClass._class ("DaTestClassInner");
+    final JDefinedClass daInner2Inner = daInner2._class ("Inner2");
+    assertSame (daInner2Inner, daInner2.getInnerClass ("Inner2"));
+    assertNull (daInner2.getInnerClass ("Inner3"));
+
+    assertEquals ("Inner", daInner1.name ());
+    assertEquals ("org.test.DaTestClass.Inner", daInner1.fullName ());
+    assertEquals ("org.test.DaTestClass$Inner", daInner1.binaryName ());
+
+    assertEquals ("InnerInner", daInnerInner.name ());
+    assertEquals ("org.test.DaTestClass.Inner.InnerInner", daInnerInner.fullName ());
+    assertEquals ("org.test.DaTestClass$Inner$InnerInner", daInnerInner.binaryName ());
+
+    aClass.method (JMod.PUBLIC, daInner1, "getInner");
+    aClass.method (JMod.PUBLIC, daInnerInner, "getInnerInner");
+    aClass.method (JMod.PUBLIC, daInner2, "getInner2");
+    aClass.method (JMod.PUBLIC, daInner2Inner, "getInner2Inner");
+
+    final JDefinedClass otherClass = cm._class ("org.test.OtherClass");
+    otherClass.method (JMod.PUBLIC, daInner1, "getInner");
+    otherClass.method (JMod.PUBLIC, daInnerInner, "getInnerInner");
+    otherClass.method (JMod.PUBLIC, daInner2Inner, "getInner2Inner");
+    otherClass.method (JMod.PUBLIC, aClass, "getOuter");
+```
+
+Created Java code:
+
+```java
+package org.test;
+
+import org.test.DaTestClass.DaTestClassInner;
+
+public class OtherClass {
+
+    public DaTestClass.Inner getInner() {
+    }
+
+    public DaTestClass.Inner.InnerInner getInnerInner() {
+    }
+
+    public DaTestClassInner.Inner2 getInner2Inner() {
+    }
+
+    public DaTestClass getOuter() {
+    }
+}
+```
+
+[to top](#top)
 
 <a name="rare"><a>
 ## Rare use cases
