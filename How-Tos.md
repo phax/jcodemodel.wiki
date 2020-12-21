@@ -268,16 +268,6 @@ public class TestForEach {
     final JDefinedClass daInnerInner = daInner1._class ("InnerInner");
     final JDefinedClass daInner2 = aClass._class ("DaTestClassInner");
     final JDefinedClass daInner2Inner = daInner2._class ("Inner2");
-    assertSame (daInner2Inner, daInner2.getInnerClass ("Inner2"));
-    assertNull (daInner2.getInnerClass ("Inner3"));
-
-    assertEquals ("Inner", daInner1.name ());
-    assertEquals ("org.test.DaTestClass.Inner", daInner1.fullName ());
-    assertEquals ("org.test.DaTestClass$Inner", daInner1.binaryName ());
-
-    assertEquals ("InnerInner", daInnerInner.name ());
-    assertEquals ("org.test.DaTestClass.Inner.InnerInner", daInnerInner.fullName ());
-    assertEquals ("org.test.DaTestClass$Inner$InnerInner", daInnerInner.binaryName ());
 
     aClass.method (JMod.PUBLIC, daInner1, "getInner");
     aClass.method (JMod.PUBLIC, daInnerInner, "getInnerInner");
