@@ -281,7 +281,39 @@ public class TestForEach {
     otherClass.method (JMod.PUBLIC, aClass, "getOuter");
 ```
 
-Created Java code:
+Created Java code `org/test/DaTestClass.java`:
+```java
+package org.test;
+
+public class DaTestClass {
+
+    public DaTestClass.Inner getInner() {
+    }
+
+    public DaTestClass.Inner.InnerInner getInnerInner() {
+    }
+
+    public DaTestClassInner getInner2() {
+    }
+
+    public DaTestClassInner.Inner2 getInner2Inner() {
+    }
+
+    public class DaTestClassInner {
+
+        public class Inner2 {
+        }
+    }
+
+    public class Inner {
+
+        public class InnerInner {
+        }
+    }
+}
+```
+
+Created Java code `org/test/OtherClass.java`:
 
 ```java
 package org.test;
